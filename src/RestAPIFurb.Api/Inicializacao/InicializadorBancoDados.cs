@@ -36,16 +36,10 @@ public static class InicializadorBancoDados
         ILogger registrador,
         CancellationToken cancelamento)
     {
-        if (contexto.Database.IsNpgsql())
-        {
-            registrador.LogInformation("Aplicando migrations do Entity Framework no PostgreSQL...");
-            await contexto.Database.MigrateAsync(cancelamento);
-
-            return;
-        }
-
-        registrador.LogInformation("Provider nao relacional/Npgsql detectado: criando schema a partir do modelo.");
-        await contexto.Database.EnsureCreatedAsync(cancelamento);
+        // Requisito 2: quem cria o banco e as tabelas e a migration do Entity
+        // Framework. Nao existe nenhum SQL de criacao de schema no repositorio.
+        registrador.LogInformation("Aplicando migrations do Entity Framework no PostgreSQL...");
+        await contexto.Database.MigrateAsync(cancelamento);
     }
 
     private static async Task SemearTiposEEquipamentosAsync(
@@ -126,11 +120,6 @@ public static class InicializadorBancoDados
         ILogger registrador,
         CancellationToken cancelamento)
     {
-        if (!contexto.Database.IsNpgsql())
-        {
-            return;
-        }
-
         // Armadilha classica do PostgreSQL: se algum dia o seed (ou uma carga manual)
         // inserir ids explicitos, a sequence de identity continua no valor antigo e o
         // proximo INSERT falha com violacao de chave primaria. O setval realinha a

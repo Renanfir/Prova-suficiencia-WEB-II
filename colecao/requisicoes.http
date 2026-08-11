@@ -53,17 +53,6 @@
 
 
 ###############################################################################
-# 00 - SAUDE
-###############################################################################
-
-### Esperado: 200 OK  -> { "status": "ok" }
-# Confirma em um segundo que a API subiu na porta 8080 e que o path base
-# /RestAPIFurb esta ativo. Servico publico, nao toca no banco.
-GET {{baseUrl}}/saude
-Accept: application/json
-
-
-###############################################################################
 # 01 - AUTENTICACAO (requisito 3 do enunciado - 15%)
 ###############################################################################
 

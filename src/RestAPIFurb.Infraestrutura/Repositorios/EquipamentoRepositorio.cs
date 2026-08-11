@@ -28,8 +28,8 @@ public sealed class EquipamentoRepositorio : IEquipamentoRepositorio
 
         if (!string.IsNullOrWhiteSpace(nome))
         {
-            // ToLower() e traduzido para lower() no SQL, o que funciona tanto no
-            // PostgreSQL quanto no SQLite usado pelos testes de integracao.
+            // ToLower() e traduzido para lower() no SQL pelo provider, entao a busca
+            // sem diferenciar caixa acontece no banco, e nao em memoria.
             var alvo = nome.Trim().ToLowerInvariant();
             consulta = consulta.Where(equipamento => equipamento.Nome.ToLower().Contains(alvo));
         }

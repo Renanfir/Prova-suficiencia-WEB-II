@@ -13,7 +13,6 @@ COPY src/RestAPIFurb.Dominio/RestAPIFurb.Dominio.csproj src/RestAPIFurb.Dominio/
 COPY src/RestAPIFurb.Aplicacao/RestAPIFurb.Aplicacao.csproj src/RestAPIFurb.Aplicacao/
 COPY src/RestAPIFurb.Infraestrutura/RestAPIFurb.Infraestrutura.csproj src/RestAPIFurb.Infraestrutura/
 COPY src/RestAPIFurb.Api/RestAPIFurb.Api.csproj src/RestAPIFurb.Api/
-COPY tests/RestAPIFurb.Testes/RestAPIFurb.Testes.csproj tests/RestAPIFurb.Testes/
 RUN dotnet restore src/RestAPIFurb.Api/RestAPIFurb.Api.csproj
 
 COPY . .

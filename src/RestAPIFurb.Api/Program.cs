@@ -94,7 +94,3 @@ app.MapControllers();
 await InicializadorBancoDados.ExecutarAsync(app.Services);
 
 app.Run();
-
-public partial class Program
-{
-}

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "8f3c1d24-5b1e-4a6f-9d0b-7c2a6e5f4b10",
     "name": "RestAPIFurb - Prova de Suficiencia Programacao Web II",
-    "description": "Colecao de demonstracao do web service REST de equipamentos (FURB - Programacao Web II, 2026/2).\n\nURL base: http://localhost:8080/RestAPIFurb\nSwagger UI: http://localhost:8080/RestAPIFurb/swagger\n\nCOMO USAR\n1. Suba o banco: docker compose up -d\n2. Suba a API: dotnet run --project src/RestAPIFurb.Api\n3. Execute as pastas na ordem (00 -> 05). A requisicao de login da pasta 01 grava o token JWT na variavel de colecao {{token}} automaticamente, portanto nao e preciso copiar nada a mao.\n4. Tambem funciona com o Runner do Postman: selecione a colecao inteira e clique em Run.\n\nVARIAVEIS\n- baseUrl: http://localhost:8080/RestAPIFurb\n- token: preenchida pelo script de teste do login do usuario admin (perfil ADMINISTRADOR)\n- tokenOperador: preenchida pelo script de teste do login do usuario operador (perfil OPERADOR), usada apenas para demonstrar o HTTP 403\n\nCREDENCIAIS DO SEED\n- admin / Furb@2026 (ADMINISTRADOR)\n- operador / Furb@2026 (OPERADOR)\n\nOBSERVACAO SOBRE OS IDS\nOs ids citados nos nomes das requisicoes (equipamento 4, tipo 1, etc.) valem para um banco recem-criado pelo seed. Se a colecao for executada mais de uma vez sem recriar o banco (docker compose down -v), os ids gerados avancam e alguns cenarios de erro mudam de status.",
+    "description": "Colecao de demonstracao do web service REST de equipamentos (FURB - Programacao Web II, 2026/2).\n\nURL base: http://localhost:8080/RestAPIFurb\nSwagger UI: http://localhost:8080/RestAPIFurb/swagger\n\nCOMO USAR\n1. Suba o banco: docker compose up -d\n2. Suba a API: dotnet run --project src/RestAPIFurb.Api\n3. Execute as pastas na ordem (01 -> 05). A requisicao de login da pasta 01 grava o token JWT na variavel de colecao {{token}} automaticamente, portanto nao e preciso copiar nada a mao.\n4. Tambem funciona com o Runner do Postman: selecione a colecao inteira e clique em Run.\n\nVARIAVEIS\n- baseUrl: http://localhost:8080/RestAPIFurb\n- token: preenchida pelo script de teste do login do usuario admin (perfil ADMINISTRADOR)\n- tokenOperador: preenchida pelo script de teste do login do usuario operador (perfil OPERADOR), usada apenas para demonstrar o HTTP 403\n\nCREDENCIAIS DO SEED\n- admin / Furb@2026 (ADMINISTRADOR)\n- operador / Furb@2026 (OPERADOR)\n\nOBSERVACAO SOBRE OS IDS\nOs ids citados nos nomes das requisicoes (equipamento 4, tipo 1, etc.) valem para um banco recem-criado pelo seed. Se a colecao for executada mais de uma vez sem recriar o banco (docker compose down -v), os ids gerados avancam e alguns cenarios de erro mudam de status.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -33,50 +33,6 @@
     }
   ],
   "item": [
-    {
-      "name": "00 - Saude",
-      "description": "Confirma em um segundo que a API subiu na porta 8080 e que o path base /RestAPIFurb esta ativo.",
-      "item": [
-        {
-          "name": "GET /saude - 200 OK",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Corpo { status: ok }\", function () { pm.expect(pm.response.json().status).to.eql(\"ok\"); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/saude",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "saude"
-              ]
-            },
-            "description": "Servico publico de verificacao de disponibilidade. Responde 200 com { \"status\": \"ok\" } sem tocar no banco."
-          },
-          "response": []
-        }
-      ]
-    },
     {
       "name": "01 - Autenticacao",
       "description": "Requisito 3 do enunciado (15%): emissao e uso do token JWT. O login grava o token nas variaveis de colecao.",

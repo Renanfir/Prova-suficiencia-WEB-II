@@ -1062,55 +1062,6 @@
         }
       }
     },
-    "/saude": {
-      "get": {
-        "tags": [
-          "Saude"
-        ],
-        "responses": {
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/SaudeDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SaudeDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SaudeDto"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/tipos": {
       "get": {
         "tags": [
@@ -1758,15 +1709,6 @@
           "perfil": {
             "minLength": 1,
             "pattern": "^(ADMINISTRADOR|OPERADOR)$",
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
-      "SaudeDto": {
-        "type": "object",
-        "properties": {
-          "status": {
             "type": "string"
           }
         },

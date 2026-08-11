@@ -32,20 +32,18 @@ token para pegar na hora — pegue de novo só na etapa 7, que é justamente a q
 |---|---|---|---|
 | **1** | 0:00 | Mostrar o serviço `postgresql-x64-18` no ar (`Get-Service postgresql-x64-18`) e a conexão do DBeaver aberta em `localhost:5433` → banco `prova_suficiencia`, ainda **sem** rodar nada da API | "O PostgreSQL é local, escuta na **5433** e sobe junto com a máquina. O banco existe, mas o schema **não** é criado por SQL manual — quem cria as tabelas é o EF." (string de conexão em `src/RestAPIFurb.Api/appsettings.json`) |
 | **2** | 0:30 | `dotnet run --project src/RestAPIFurb.Api` e apontar no log as linhas *"Aplicando migrations do Entity Framework no PostgreSQL"* e *"Inserindo a carga inicial de tipos e equipamentos do enunciado"* | Requisito 2: quem cria as tabelas é o EF (`src/RestAPIFurb.Api/Inicializacao/InicializadorBancoDados.cs`) |
-| **3** | 1:00 | `GET http://localhost:8080/RestAPIFurb/saude` → `{"status":"ok"}` | Prova em um segundo que a porta é 8080 e que o prefixo `/RestAPIFurb` está ativo |
-| **4** | 1:20 | `GET /RestAPIFurb/equipamentos` | Requisito 1: o JSON sai **idêntico** ao do enunciado, com o envelope `equipamentos` |
-| **5** | 2:00 | `psql -h localhost -p 5433 -U postgres -d prova_suficiencia -c "\d equipamentos"` — ou, no DBeaver já aberto, a tabela `equipamentos` com suas colunas e índices | Requisito 2: tabela no plural, colunas em snake_case, `pk_equipamentos`, `fk_equipamentos_tipos_equipamento`, `ix_equipamentos_nome`. Vale abrir `__EFMigrationsHistory`: é a prova de que o schema veio da migration |
-| **6** | 3:00 | Abrir o Swagger e mostrar os 4 grupos de endpoints, um `ProducesResponseType` expandido e o botão **Authorize** | Requisito 4 (`src/RestAPIFurb.Api/Configuracoes/ConfiguracaoSwagger.cs`) |
-| **7** | 4:00 | `POST /equipamentos` **sem token** → **401** | Requisito 3, primeira metade: o serviço está realmente fechado |
-| **8** | 4:30 | `POST /auth/login` com `{"login":"admin","senha":"Furb@2026"}` → copiar o `token`, clicar em **Authorize**, colar | Mostre o corpo `{ token, tipo: "Bearer", expiraEm }` |
-| **9** | 5:00 | `POST /equipamentos` com `{"nome":"Imp HP","tipo":{"id":3,"nome":"Impressora"}}` → **201**, `id: 4`, header `Location: /RestAPIFurb/equipamentos/4` | Requisito 1 + 3: mesmo corpo do PDF, mesmo id do PDF |
-| **10** | 5:40 | `PUT /equipamentos/1` com `{"nome":"Notebook Dell G15"}` → **200** com o **tipo inalterado**. Em seguida `{}` → **400** e `{"nome":null}` → **400** | O ponto mais delicado do enunciado: atualização parcial sem permitir remoção de atributo |
-| **11** | 6:40 | Trilha de erros: repetir o POST do passo 9 → **409**; `GET /equipamentos/999` → **404**; `GET /equipamentos/abc` → **400** | Requisito 1: todos os status são alcançáveis, todos em ProblemDetails |
-| **12** | 7:30 | Login como `operador`, `DELETE /equipamentos/4` → **403**. Voltar para `admin`, mesmo DELETE → **200** com `{"success":{"text":"equipamento removido"}}` | Diferença entre autenticação (401) e autorização (403), no mesmo endpoint |
-| **13** | 8:20 | `DELETE /tipos/1` → **409** ("Nao e possivel remover um tipo com equipamentos vinculados.") | Integridade referencial: `DeleteBehavior.Restrict` + regra de negócio |
-| **14** | 8:50 | Mostrar a árvore `src/`, abrir `src/RestAPIFurb.Dominio/RestAPIFurb.Dominio.csproj` (zero `PackageReference`) e percorrer **um** caso de uso de ponta a ponta: `EquipamentosController.Criar` (3 linhas) → `ComandoCriarEquipamento` → `ComandoCriarEquipamentoHandler` → `EquipamentoRepositorio` | Requisito 5: camadas com dependências apontando para dentro, controller fino e DAO |
-| **15** | 9:20 | `POST /equipamentos` com `{"nome":"A","tipo":{"id":1}}` → **400** com `errors.nome` | Requisito 6: validação com mensagem em português |
-| **16** | 9:50 | Se sobrar tempo: `dotnet test` | Testes de integração cobrindo a tabela de cenários |
+| **3** | 1:00 | `GET http://localhost:8080/RestAPIFurb/equipamentos` | Requisito 1: o JSON sai **idêntico** ao do enunciado, com o envelope `equipamentos` — e prova em um segundo que a porta é 8080 e que o prefixo `/RestAPIFurb` está ativo |
+| **4** | 2:00 | `psql -h localhost -p 5433 -U postgres -d prova_suficiencia -c "\d equipamentos"` — ou, no DBeaver já aberto, a tabela `equipamentos` com suas colunas e índices | Requisito 2: tabela no plural, colunas em snake_case, `pk_equipamentos`, `fk_equipamentos_tipos_equipamento`, `ix_equipamentos_nome`. Vale abrir `__EFMigrationsHistory`: é a prova de que o schema veio da migration |
+| **5** | 3:00 | Abrir o Swagger e mostrar os 3 grupos de endpoints, um `ProducesResponseType` expandido e o botão **Authorize** | Requisito 4 (`src/RestAPIFurb.Api/Configuracoes/ConfiguracaoSwagger.cs`) |
+| **6** | 4:00 | `POST /equipamentos` **sem token** → **401** | Requisito 3, primeira metade: o serviço está realmente fechado |
+| **7** | 4:30 | `POST /auth/login` com `{"login":"admin","senha":"Furb@2026"}` → copiar o `token`, clicar em **Authorize**, colar | Mostre o corpo `{ token, tipo: "Bearer", expiraEm }` |
+| **8** | 5:00 | `POST /equipamentos` com `{"nome":"Imp HP","tipo":{"id":3,"nome":"Impressora"}}` → **201**, `id: 4`, header `Location: /RestAPIFurb/equipamentos/4` | Requisito 1 + 3: mesmo corpo do PDF, mesmo id do PDF |
+| **9** | 5:40 | `PUT /equipamentos/1` com `{"nome":"Notebook Dell G15"}` → **200** com o **tipo inalterado**. Em seguida `{}` → **400** e `{"nome":null}` → **400** | O ponto mais delicado do enunciado: atualização parcial sem permitir remoção de atributo |
+| **10** | 6:40 | Trilha de erros: repetir o POST do passo 8 → **409**; `GET /equipamentos/999` → **404**; `GET /equipamentos/abc` → **400** | Requisito 1: todos os status são alcançáveis, todos em ProblemDetails |
+| **11** | 7:30 | Login como `operador`, `DELETE /equipamentos/4` → **403**. Voltar para `admin`, mesmo DELETE → **200** com `{"success":{"text":"equipamento removido"}}` | Diferença entre autenticação (401) e autorização (403), no mesmo endpoint |
+| **12** | 8:20 | `DELETE /tipos/1` → **409** ("Nao e possivel remover um tipo com equipamentos vinculados.") | Integridade referencial: `DeleteBehavior.Restrict` + regra de negócio |
+| **13** | 8:50 | Mostrar a árvore `src/`, abrir `src/RestAPIFurb.Dominio/RestAPIFurb.Dominio.csproj` (zero `PackageReference`) e percorrer **um** caso de uso de ponta a ponta: `EquipamentosController.Criar` (3 linhas) → `ComandoCriarEquipamento` → `ComandoCriarEquipamentoHandler` → `EquipamentoRepositorio` | Requisito 5: camadas com dependências apontando para dentro, controller fino e DAO |
+| **14** | 9:20 | `POST /equipamentos` com `{"nome":"A","tipo":{"id":1}}` → **400** com `errors.nome` | Requisito 6: validação com mensagem em português |
 
 Dois detalhes que evitam susto no passo 1:
 
@@ -55,7 +53,7 @@ Dois detalhes que evitam susto no passo 1:
   para `prova_suficiencia` depois do passo 2.
 - **Se a máquina não tiver o PostgreSQL local**, o passo 1 vira `docker compose up -d` (container
   `restapifurb-postgres`), que publica a **mesma porta 5433** do host — a string de conexão não muda e os
-  passos 2 a 16 seguem idênticos. Nesse caso o `psql` do passo 5 pode ser chamado sem cliente instalado:
+  passos 2 a 14 seguem idênticos. Nesse caso o `psql` do passo 4 pode ser chamado sem cliente instalado:
   `docker exec -it restapifurb-postgres psql -U postgres -d prova_suficiencia -c "\d equipamentos"`.
 
 **Fechamento sugerido (uma frase):** "Cada um dos seis requisitos tem um arquivo dono — o mapa está em
@@ -537,8 +535,8 @@ ProblemDetails saírem com o prefixo correto (`FabricaProblemas.Criar` concatena
 
 Injeção de dependência é entregar a uma classe, pelo construtor, as colaborações de que ela precisa, em
 vez de ela mesma instanciá-las. Aqui todo construtor recebe **interfaces**, nunca classes concretas — é o
-que permite testar `ComandoCriarEquipamentoHandler` com repositórios sobre SQLite (ou dubles) e trocar a
-implementação sem tocar na regra. O registro está em
+que permite trocar a implementação de acesso a dados sem tocar em uma linha de regra de negócio. O registro
+está em
 `src/RestAPIFurb.Api/Configuracoes/ConfiguracaoInjecaoDependencia.cs`:
 
 | Serviço | Tempo de vida | Por quê |
@@ -592,7 +590,7 @@ Em três frentes, de propósito — cada uma protege contra uma falha diferente:
 | Camada | Exemplo | Protege contra |
 |---|---|---|
 | **Requisição** (DataAnnotations) | `[StringLength(Equipamento.TamanhoMaximoNome, MinimumLength = Equipamento.TamanhoMinimoNome)]` em `CriarEquipamentoRequisicao.Nome` | entrada errada do cliente; devolve **400** com `errors` e documenta o schema no Swagger |
-| **Entidade** (invariantes) | `Equipamento.AlterarNome` lança `RegraDeNegocioException` | alguém criar a entidade por outro caminho (seed, teste, novo caso de uso) e burlar a requisição |
+| **Entidade** (invariantes) | `Equipamento.AlterarNome` lança `RegraDeNegocioException` | alguém criar a entidade por outro caminho (seed, novo caso de uso) e burlar a requisição |
 | **Banco** (ORM) | `HasMaxLength(120)`, `IsRequired()`, `uk_tipos_equipamento_nome`, `ck_usuarios_perfil` | escrita concorrente e qualquer acesso feito **por fora** da API |
 
 Há ainda uma **quarta passagem**, que não é uma camada nova e sim a mesma regra reavaliada em outro ponto:
@@ -651,21 +649,21 @@ prévia continuaria existindo só para dar mensagem melhor. Escolhi não fazer i
 a duplicidade como regra de negócio (409 devolvido pelo handler) e um único sobre `nome` cru bloquearia
 "Notebook Dell" e "notebook dell" de formas inconsistentes com a comparação case-insensitive da aplicação.
 
-### Q41. Por que os testes usam SQLite e não PostgreSQL? Qual a limitação dessa escolha?
+### Q41. A migration gerada pelo EF roda em qualquer banco? O projeto está preso ao PostgreSQL?
 
-Por velocidade e independência: `Microsoft.EntityFrameworkCore.Sqlite` in-memory sobe em milissegundos e
-não exige nem PostgreSQL instalado nem Docker, então `dotnet test` roda em qualquer máquina — mesmo sem
-nada escutando na porta 5433. E, por ser **relacional**, ele continua
-exercitando o que importa: chaves, FKs, `NOT NULL`, tamanho de coluna e índices únicos — o que um provider
-InMemory puro não faria.
+Não roda em qualquer banco, e a distinção é importante: **o modelo é portável, a migration não**. As
+`IEntityTypeConfiguration<T>` de `src/RestAPIFurb.Infraestrutura/Configuracoes/` descrevem tabelas, colunas,
+tamanhos, FKs e índices em termos do EF Core, sem uma linha de SQL — isso vale para qualquer provider
+relacional. Já o arquivo `Migrations/20260809142000_CriacaoEsquemaInicial.cs` foi **gerado para o Npgsql**:
+ele usa `timestamp with time zone` e a identity do PostgreSQL, que não são a sintaxe de um SQL Server ou de
+um SQLite.
 
-A limitação é que **migrations são específicas do provider**: a migration gerada para Npgsql usa
-`timestamp with time zone` e identity do PostgreSQL, e não executaria no SQLite. Por isso
-`InicializadorBancoDados.CriarEsquemaAsync` verifica `contexto.Database.IsNpgsql()`: no PostgreSQL chama
-`MigrateAsync()`, e nos demais casos cria o schema do modelo com `EnsureCreatedAsync()`. Consequência
-honesta: **os testes validam o modelo, não a migration**. O `setval` também é ignorado fora do Npgsql
-(`SincronizarSequenciasAsync` retorna imediatamente). A migration é validada de outra forma — subindo a
-aplicação contra o Postgres real, que é o passo 2 do roteiro de demonstração.
+Trocar de banco, então, não é reescrever o projeto: seria trocar o `UseNpgsql(...)` de
+`ConfiguracaoInjecaoDependencia` pelo provider novo e **regerar** a migration a partir do mesmo modelo
+(`dotnet ef migrations add ...`). Nenhuma entidade, nenhum handler e nenhum repositório mudaria — o que é,
+por si, a demonstração de que o acesso a dados está isolado na camada de infraestrutura. O único ponto
+declaradamente específico do PostgreSQL fora da migration é o `setval` de
+`InicializadorBancoDados.SincronizarSequenciasAsync`, que realinha as sequences de identity.
 
 ### Q42. Se a professora pedir para adicionar um campo novo no equipamento (ex.: `patrimonio`), quais arquivos mudam e em que ordem?
 
@@ -681,7 +679,6 @@ De dentro para fora, seguindo a direção das dependências:
 | 6 | `src/RestAPIFurb.Aplicacao/Equipamento/Mapeadores/MapeadorEquipamento.cs` | passar o novo campo |
 | 7 | `src/RestAPIFurb.Aplicacao/Equipamento/Comandos/ComandoCriarEquipamentoHandler.cs` e `ComandoAtualizarEquipamentoHandler.cs` | aplicar na criação e no merge do PUT (e, se a regra for compartilhada, em `Equipamento/Validacoes/ValidacoesEquipamento.cs`) |
 | 8 | `src/RestAPIFurb.Api/Configuracoes/ConfiguracaoSwagger.cs` | um `MapType` novo, **apenas** se o tipo de `Opcional<T>` for inédito |
-| 9 | `tests/RestAPIFurb.Testes/` | cenário novo |
 
 Nem o controller nem o comando (`ComandoCriarEquipamento`) mudam: o controller continua entregando a
 requisição inteira ao mediador, e a mensagem é uma casca que só declara o par entrada/saída. Isso é a
@@ -906,8 +903,8 @@ Dois detalhes que rendem pergunta:
   serializar um `Opcional<T>` destruiria exatamente a informação que ele existe para preservar.
 - **O behavior de validação é redundante no caminho HTTP**, e isso é intencional. Para uma requisição, o
   `[ApiController]` já devolveu 400 com o dicionário `errors` antes de a action executar. O behavior é a
-  **segunda fronteira**: protege quem despachar um comando por código (um teste, um job futuro, outro
-  handler) sem passar por HTTP. É defesa em profundidade, não código morto — e a construção do `Result`
+  **segunda fronteira**: protege quem despachar um comando por código (um job futuro, uma carga inicial,
+  outro handler) sem passar por HTTP. É defesa em profundidade, não código morto — e a construção do `Result`
   falho genérico é o único ponto do projeto que usa reflexão, executada apenas no caminho de falha.
 
 ### Q58. Por que erro de negócio virou `Result<T>` em vez de exceção? E por que as duas coisas coexistem?
@@ -949,8 +946,8 @@ Três coisas para apontar no arquivo enquanto a tabela é mostrada:
    carrega uma flag `EhConflito` em vez de um status.
 2. **O corpo sai como `application/problem+json`** graças ao `ContentTypes` explícito do `ObjectResult` — sem
    ele, o `[Produces("application/json")]` da própria classe base sobrescreveria o content type do erro.
-3. **A mensagem do `detail` vem de `FabricaErros`**, que é a origem única de cada texto. Os testes de
-   contrato comparam com a fábrica, então mudar uma mensagem quebra o teste em vez de passar silenciosamente.
+3. **A mensagem do `detail` vem de `FabricaErros`**, que é a origem única de cada texto — mudar uma mensagem
+   do contrato é mudar **uma** linha, e não caçar a mesma frase repetida em vários handlers.
 
 Os status que **não** passam por aqui: o 400 de DataAnnotations (`ConfiguracaoValidacaoModelo`), o 401/403 de
 token (`JwtBearerEvents`), o 400 de identificador inválido (`ValidarIdentificador` /
@@ -977,9 +974,9 @@ comentário (linhas 47–85). Ver também a Q3, que explica o mecanismo do `Opci
 
 ### Q61. Por que o handler não conhece `HttpContext`? Como o `GET /auth/eu` funciona então?
 
-Porque um caso de uso não deveria mudar de forma se amanhã fosse acionado por uma fila, um job agendado ou
-um teste. Se o handler lesse `User.FindFirstValue(...)`, ele só seria executável dentro de uma requisição
-HTTP — e testá-lo exigiria fabricar um `HttpContext`.
+Porque um caso de uso não deveria mudar de forma se amanhã fosse acionado por uma fila ou por um job
+agendado. Se o handler lesse `User.FindFirstValue(...)`, ele só seria executável dentro de uma requisição
+HTTP — qualquer outro acionamento teria de fabricar um `HttpContext` só para satisfazê-lo.
 
 O `GET /auth/eu` é justamente a prova disso: a claim `sub` é lida **no controller**
 (`src/RestAPIFurb.Api/Controllers/AutenticacaoController.cs`, linha 87), convertida para `int` e, se não
@@ -1037,18 +1034,15 @@ nem da requisição. Ver a linha 3 de
 `src/RestAPIFurb.Aplicacao/Equipamento/Mapeadores/MapeadorEquipamento.cs` e a linha 4 de
 `Equipamento/Validacoes/ValidacoesEquipamento.cs`.
 
-### Q65. Por que o login é um Comando e não uma Consulta? E por que `/saude` não passa pelo mediador?
+### Q65. Por que o login é um Comando e não uma Consulta?
 
-**Login é comando** porque não é leitura: ele **emite** um token novo, com `jti` próprio e prazo de
-validade, e é o ponto natural de auditoria de acesso. Consulta, na separação da Q56, é leitura sem efeito —
-e autenticar tem efeito, mesmo que nenhuma tabela mude. Ver
+Porque não é leitura: ele **emite** um token novo, com `jti` próprio e prazo de validade, e é o ponto
+natural de auditoria de acesso. Consulta, na separação da Q56, é leitura sem efeito — e autenticar tem
+efeito, mesmo que nenhuma tabela mude. Ver
 `src/RestAPIFurb.Aplicacao/Usuario/Comandos/ComandoAutenticarUsuario.cs`.
 
-**`/saude` fica fora do mediador** porque não há dado a buscar nem regra a aplicar: criar uma mensagem, um
-handler e duas passagens de pipeline para devolver `{"status":"ok"}` seria cerimônia sem conteúdo — e um
-health check deve ser o endpoint mais simples da aplicação, não um que dependa de mais peças que os outros.
-O controller herda `AcoesBase` (para aproveitar `[ApiController]` e `[Produces]`) e devolve o DTO
-diretamente. Ver `src/RestAPIFurb.Api/Controllers/SaudeController.cs`, cujo `summary` registra essa decisão.
+A contraprova está no mesmo controller: `GET /auth/eu` e `GET /auth/usuarios/{id}` são **consultas**
+(`ConsultarUsuarioPorId`), porque apenas leem o usuário já existente e não produzem nada novo.
 
 ---
 

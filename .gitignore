@@ -27,12 +27,6 @@ x86/
 *.sln.docstates
 *.csproj.user
 
-# Testes e cobertura
-[Tt]est[Rr]esult*/
-coverage*.json
-coverage*.xml
-*.trx
-
 # Segredos e configuracoes locais (nunca versionar)
 appsettings.Production.json
 appsettings.Local.json

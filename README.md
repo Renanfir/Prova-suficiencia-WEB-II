@@ -64,12 +64,11 @@ por isso nada muda na configuração da aplicação. Para publicar em outra port
 | **URL base da API** | http://localhost:8080/RestAPIFurb |
 | **Swagger UI** | http://localhost:8080/RestAPIFurb/swagger |
 | **Swagger JSON (OpenAPI 3)** | http://localhost:8080/RestAPIFurb/swagger/v1/swagger.json |
-| **Health check** | http://localhost:8080/RestAPIFurb/saude |
 | **Recurso principal** | http://localhost:8080/RestAPIFurb/equipamentos |
 
 O prefixo `/RestAPIFurb` é exigido pelo enunciado e vem de `app.UsePathBase("/RestAPIFurb")`
 (`src/RestAPIFurb.Api/Program.cs`, linha 62). As rotas declaradas nos controllers são apenas
-`equipamentos`, `tipos`, `auth` e `saude` — o prefixo é aplicado pelo pipeline.
+`equipamentos`, `tipos` e `auth` — o prefixo é aplicado pelo pipeline.
 
 ---
 
@@ -254,11 +253,6 @@ dotnet run --project "src/RestAPIFurb.Api"
 | Hash de senha | `BCrypt.Net-Next` (work factor 11) | 4.0.3 |
 | Documentação | `Swashbuckle.AspNetCore` (Swagger UI + OpenAPI 3) | 6.9.0 |
 | Validação | `DataAnnotations` nos DTOs + invariantes nas entidades + restrições no banco | (framework) |
-| Testes | xUnit | 2.9.3 |
-| Testes de integração | `Microsoft.AspNetCore.Mvc.Testing` (`WebApplicationFactory<Program>`) | 8.0.29 |
-| Banco dos testes | `Microsoft.EntityFrameworkCore.Sqlite` (in-memory, relacional) | 8.0.29 |
-| Asserções | FluentAssertions | 6.12.2 |
-| Test runner | `Microsoft.NET.Test.Sdk` | 17.14.1 |
 
 Formato de erro: **RFC 7807 (`ProblemDetails`)** em todas as respostas de falha, com
 `type`, `title`, `status`, `detail`, `instance` e `traceId`, servidas como `application/problem+json`.
@@ -313,7 +307,6 @@ Todos relativos a `http://localhost:8080/RestAPIFurb`.
 | `POST` | `/auth/login` | pública | **200** | Devolve `{"token","tipo":"Bearer","expiraEm"}`. `401` com mensagem genérica se as credenciais estiverem erradas. |
 | `GET` | `/auth/eu` | `[Authorize]` | **200** | Dados do usuário dono do token (o `id` vem da claim `sub`, não da rota). Prova mais curta de que o token funciona. |
 | `GET` | `/auth/usuarios/{id}` | `[Authorize(Roles = "ADMINISTRADOR")]` | **200** | Obtém um usuário. Destino do `Location` devolvido pelo cadastro. |
-| `GET` | `/saude` | pública | **200** | Health check simples: `{"status":"ok"}`. Não toca no banco. |
 
 ### Regras de resolução do tipo no `POST /equipamentos`
 
@@ -476,25 +469,6 @@ HTTP/1.1 403 Forbidden
 
 ---
 
-## Como rodar os testes
-
-```bash
-dotnet test
-```
-
-O comando roda a partir da raiz e resolve `RestAPIFurb.sln`, que já inclui `tests/RestAPIFurb.Testes`.
-Para rodar apenas o projeto de testes:
-
-```bash
-dotnet test "tests/RestAPIFurb.Testes"
-```
-
-**Os testes não precisam do Docker.** A suíte usa `WebApplicationFactory<Program>` e troca o provider
-Npgsql por **SQLite in-memory** — que continua sendo relacional, portanto colunas obrigatórias, tamanhos
-máximos, chaves estrangeiras e índices únicos permanecem sendo exercitados.
-
----
-
 ## Estrutura de pastas
 
 A camada de aplicação é organizada **por feature**, não por tipo de arquivo: abrir `Equipamento/` mostra
@@ -504,7 +478,7 @@ pipeline — fica em `Comum/`.
 
 ```
 PROVA SUFICIENCIA WEB II/
-├─ RestAPIFurb.sln                      Solução com os 4 projetos + testes
+├─ RestAPIFurb.sln                      Solução com os 4 projetos
 ├─ docker-compose.yml                   PostgreSQL 16 (+ serviço "api" opcional no profile "completo")
 ├─ Dockerfile                           Imagem multi-stage da API (opcional)
 ├─ Directory.Build.props                TargetFramework net8.0, nullable, GenerateDocumentationFile
@@ -514,8 +488,6 @@ PROVA SUFICIENCIA WEB II/
 │                                       swagger.json (contrato OpenAPI 3 gerado pela aplicacao)
 ├─ colecao/                             Collection do Postman + requisicoes.http (REST Client)
 ├─ _scaffold-inicial-visual-studio/     Projeto original gerado pelo VS, mantido apenas como histórico
-├─ tests/
-│  └─ RestAPIFurb.Testes/               xUnit: integração (SQLite in-memory) + unitários
 └─ src/
    ├─ RestAPIFurb.Dominio/              CAMADA 1 — Domínio. Puro: ZERO PackageReference.
    │  ├─ Entidades/                     Equipamento, TipoEquipamento, Usuario, PerfisUsuario
@@ -541,8 +513,8 @@ PROVA SUFICIENCIA WEB II/
    │  │  ├─ Comandos/                   ComandoBase, ComandoCriarBase, ComandoAtualizarBase,
    │  │  │                              ComandoExcluirBase — as bases que todo comando herda.
    │  │  ├─ Consultas/                  ConsultarPorIdBase, ConsultarListaBase.
-   │  │  ├─ Dto/                        EntidadeDtoBase (o Id que permite montar o Location),
-   │  │  │                              MensagemSucessoDto e SaudeDto (envelopes do enunciado).
+   │  │  ├─ Dto/                        EntidadeDtoBase (o Id que permite montar o Location) e
+   │  │  │                              MensagemSucessoDto (envelope de sucesso do enunciado).
    │  │  ├─ Erros/                      ErrosDeAplicacao: EntidadeNaoExiste, Conflito,
    │  │  │                              RequisicaoInvalida, CredenciaisInvalidas, AcaoProibida.
    │  │  │                              FabricaErros: origem ÚNICA de cada mensagem de erro.
@@ -580,9 +552,9 @@ PROVA SUFICIENCIA WEB II/
    │
    └─ RestAPIFurb.Api/                  CAMADA 4 — HTTP puro. ZERO regra de negócio.
       ├─ Program.cs                     Composição: DI, pipeline, UsePathBase, Swagger, Migrate+Seed.
-      ├─ Controllers/                   EquipamentosController, TiposEquipamentoController,
-      │                                 AutenticacaoController, SaudeController — todos herdam
-      │                                 AcoesBase; os três primeiros recebem só IMediator.
+      ├─ Controllers/                   EquipamentosController, TiposEquipamentoController e
+      │                                 AutenticacaoController — todos herdam AcoesBase e
+      │                                 recebem só IMediator.
       ├─ Comum/                         AcoesBase: ponto ÚNICO que traduz Result em status HTTP
       │                                 (LidarComRetornoGet/Post/Put/Delete/Ok).
       │                                 FabricaProblemas: RFC 7807 para toda a API.
