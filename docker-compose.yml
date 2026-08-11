@@ -1,0 +1,51 @@
+# ---------------------------------------------------------------------------
+# Banco de dados da aplicacao. O schema NAO e criado aqui: quem cria as tabelas
+# e o Entity Framework Core (migrations), conforme o requisito 2 do enunciado.
+# Subir com:  docker compose up -d
+# ---------------------------------------------------------------------------
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: restapifurb-postgres
+    environment:
+      POSTGRES_DB: prova_suficiencia
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      # Porta do HOST parametrizada. O padrao e 5433 (e nao 5432) para que este
+      # container use exatamente a mesma porta do PostgreSQL local configurado no
+      # appsettings.json - assim as duas formas de rodar o projeto sao equivalentes
+      # e nao brigam com um PostgreSQL ja instalado na 5432.
+      # Para publicar em outra porta: PORTA_POSTGRES=5432 docker compose up -d
+      # A porta interna do container continua sendo sempre a 5432.
+      - "${PORTA_POSTGRES:-5433}:5432"
+    volumes:
+      - dados-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d prova_suficiencia"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # -------------------------------------------------------------------------
+  # Servico opcional: sobe a API junto do banco (docker compose --profile completo up -d).
+  # Fica em um profile para que "docker compose up -d" continue subindo somente o
+  # Postgres, que e o fluxo descrito no README.
+  # -------------------------------------------------------------------------
+  api:
+    profiles: ["completo"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: restapifurb-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__PostgreSql: "Host=postgres;Port=5432;Database=prova_suficiencia;Username=postgres;Password=postgres"
+    ports:
+      - "8080:8080"
+
+volumes:
+  dados-postgres:

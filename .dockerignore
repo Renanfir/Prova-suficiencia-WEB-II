@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+_scaffold-inicial-visual-studio/
+docs/
+colecao/
+*.md

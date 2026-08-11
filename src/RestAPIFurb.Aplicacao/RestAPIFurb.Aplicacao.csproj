@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Camada de APLICACAO (casos de uso).
+    Depende apenas do Dominio. As anotacoes de validacao
+    (System.ComponentModel.DataAnnotations) e o System.Text.Json fazem parte do
+    framework compartilhado, portanto nao exigem PackageReference.
+  -->
+  <PropertyGroup>
+    <RootNamespace>RestAPIFurb.Aplicacao</RootNamespace>
+    <AssemblyName>RestAPIFurb.Aplicacao</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Mediator (martinothamar), NAO MediatR: e o mesmo pacote e a mesma versao usados no
+      sistema de trabalho que serviu de referencia. Ele gera o despachante em tempo de
+      COMPILACAO (source generator), entao nao ha reflexao em tempo de execucao.
+      Aqui entram apenas as abstracoes (IRequest, IRequestHandler, IPipelineBehavior);
+      o gerador propriamente dito e referenciado no projeto de composicao (Api).
+    -->
+    <PackageReference Include="Mediator.Abstractions" Version="3.0.2" />
+
+    <!-- Result<T>: erro de negocio como valor de retorno, nao excecao. -->
+    <PackageReference Include="FluentResults" Version="4.0.0" />
+
+    <!-- ILogger<> usado pelo behavior de registro de log. -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RestAPIFurb.Dominio\RestAPIFurb.Dominio.csproj" />
+  </ItemGroup>
+
+</Project>

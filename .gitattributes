@@ -1,0 +1,24 @@
+# ---------------------------------------------------------------------------
+# Garante que o git nao desfaca o padrao de encoding/quebra de linha exigido
+# pelo projeto: arquivos .cs sempre com CRLF na copia de trabalho.
+# ---------------------------------------------------------------------------
+* text=auto
+
+*.cs      text eol=crlf
+*.csproj  text eol=crlf
+*.props   text eol=crlf
+*.sln     text eol=crlf
+*.config  text eol=crlf
+*.http    text eol=crlf
+
+# Arquivos consumidos por ferramentas Linux precisam de LF.
+*.yml        text eol=lf
+*.yaml       text eol=lf
+*.sh         text eol=lf
+Dockerfile   text eol=lf
+.dockerignore text eol=lf
+
+# Binarios (nenhum hoje, mas evita corrupcao se algum print for adicionado).
+*.png binary
+*.jpg binary
+*.pdf binary

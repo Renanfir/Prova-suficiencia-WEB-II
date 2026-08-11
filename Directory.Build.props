@@ -1,0 +1,21 @@
+<Project>
+
+  <!--
+    Propriedades compartilhadas por todos os projetos da solucao.
+    Centralizar aqui evita repeticao e garante que o TargetFramework e o
+    tratamento de nullability sejam identicos em todas as camadas.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+
+    <!-- Requisito 4 (Swagger): os comentarios XML alimentam a documentacao. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Camada de DOMINIO.
+    Requisito 5 (arquitetura em camadas): este projeto e proposital e
+    intencionalmente PURO - nao possui nenhum PackageReference. Ele nao conhece
+    Entity Framework, ASP.NET Core, JSON nem DTOs. Se algum dia aparecer um
+    <PackageReference> aqui, a regra de dependencia foi violada.
+  -->
+  <PropertyGroup>
+    <RootNamespace>RestAPIFurb.Dominio</RootNamespace>
+    <AssemblyName>RestAPIFurb.Dominio</AssemblyName>
+  </PropertyGroup>
+
+</Project>

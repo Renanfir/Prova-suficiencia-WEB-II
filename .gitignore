@@ -1,0 +1,53 @@
+# ---------------------------------------------------------------------------
+# .gitignore do projeto RestAPIFurb (prova de suficiencia de Programacao Web II)
+# ---------------------------------------------------------------------------
+
+# Artefatos de compilacao
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Bb]uild/
+[Bb]in/
+[Oo]bj/
+*.dll
+*.exe
+*.pdb
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.csproj.user
+
+# Testes e cobertura
+[Tt]est[Rr]esult*/
+coverage*.json
+coverage*.xml
+*.trx
+
+# Segredos e configuracoes locais (nunca versionar)
+appsettings.Production.json
+appsettings.Local.json
+secrets.json
+*.env
+
+# Ajuste local do compose (ex.: publicar o Postgres em outra porta do host).
+# O README instrui a criar este arquivo na maquina de quem for executar.
+docker-compose.override.yml
+
+# Sistema operacional
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Scaffold original criado pelo Visual Studio antes da prova (mantido apenas
+# como historico local; nao faz parte da entrega).
+_scaffold-inicial-visual-studio/
