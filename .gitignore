@@ -45,3 +45,10 @@ desktop.ini
 # Scaffold original criado pelo Visual Studio antes da prova (mantido apenas
 # como historico local; nao faz parte da entrega).
 _scaffold-inicial-visual-studio/
+
+# Material de apoio mantido apenas na maquina local: nao faz parte da entrega.
+# docs/     - notas de decisoes, mapa de requisitos, roteiro de estudo e o
+#             snapshot do swagger.json.
+# colecao/  - collection do Postman e requisicoes.http do REST Client.
+docs/
+colecao/

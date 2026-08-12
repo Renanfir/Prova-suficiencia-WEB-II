@@ -5,9 +5,6 @@ public static class FabricaErros
     public static EntidadeNaoExiste EquipamentoNaoEncontrado(int id) =>
         new($"Equipamento com id {id} nao encontrado.");
 
-    public static EntidadeNaoExiste TipoEquipamentoNaoEncontrado() =>
-        new("Tipo de equipamento nao encontrado.");
-
     public static EntidadeNaoExiste TipoEquipamentoNaoEncontrado(int id) =>
         new($"Tipo de equipamento com id {id} nao encontrado.");
 

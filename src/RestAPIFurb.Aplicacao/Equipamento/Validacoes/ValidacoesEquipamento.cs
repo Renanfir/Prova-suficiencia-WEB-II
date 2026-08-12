@@ -19,20 +19,27 @@ public static class ValidacoesEquipamento
         string? nome,
         CancellationToken cancelamento)
     {
-        // 1) id informado: precisa existir, senao 404.
+        // 1) id informado e existente: o id e a identidade do tipo, entao tem
+        //    precedencia e o nome do corpo e ignorado. Aceitar o nome aqui
+        //    permitiria "renomear" um tipo por acidente, pelo cadastro de um
+        //    equipamento - que nao e o recurso responsavel por isso.
         if (id is > 0)
         {
             var existentePorId = await tipos.ObterPorIdAsync(id.Value, cancelamento);
 
-            if (existentePorId is null)
+            if (existentePorId is not null)
             {
-                return Result.Fail<TipoEquipamentoEntidade>(FabricaErros.TipoEquipamentoNaoEncontrado());
+                return Result.Ok(existentePorId);
             }
 
-            return Result.Ok(existentePorId);
+            // Id inexistente nao interrompe a requisicao: cai no ramo 2 e o tipo e
+            // criado a partir do nome. Sem nome, o ramo 3 devolve 400.
         }
 
-        // 2) somente nome: reaproveita o tipo existente (case-insensitive) ou cria.
+        // 2) sem id utilizavel, mas com nome: reaproveita o tipo existente
+        //    (comparacao sem diferenciar caixa) ou cria um novo.
+        //    Reaproveitar nao e economia, e obrigacao: criar um homonimo violaria o
+        //    indice unico uk_tipos_equipamento_nome e a requisicao morreria em 409.
         if (!string.IsNullOrWhiteSpace(nome))
         {
             var existentePorNome = await tipos.ObterPorNomeAsync(nome.Trim(), cancelamento);
@@ -48,7 +55,7 @@ public static class ValidacoesEquipamento
             return Result.Ok(novoTipo);
         }
 
-        // 3) nem id nem nome: o cliente nao identificou o tipo.
+        // 3) nada utilizavel: nem um id que exista, nem um nome com que criar o tipo.
         return Result.Fail<TipoEquipamentoEntidade>(
             FabricaErros.RequisicaoInvalida(MensagemTipoNaoIdentificado));
     }

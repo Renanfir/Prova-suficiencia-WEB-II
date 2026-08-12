@@ -54,8 +54,9 @@ public sealed class EquipamentosController(IMediator mediador) : AcoesBase
     [ProducesResponseType(typeof(EquipamentoDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    // Sem 404: o tipo informado por id inexistente nao interrompe mais o cadastro -
+    // ele e criado a partir do nome (ValidacoesEquipamento.ResolverTipoAsync).
     public async Task<IActionResult> Criar(
         [FromBody] CriarEquipamentoRequisicao requisicao,
         CancellationToken cancelamento)
